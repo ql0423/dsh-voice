@@ -1,0 +1,13 @@
+# dsh-voice bundle patch — 视频旁白音色定制。
+#
+# 单行插件，无独立预设行：
+#   - 设置页「视频配音」自动表单（本行 Config）：引擎 / 音色 / 语速 / 音调 / 音量；
+#   - 全局 voice_* 工具：列音色、切预设、试听、单句合成、整片旁白批量合成；
+#   - 内置 skill `video-voiceover`：把"先看音色、再合成、再进视频管线"写成规范，
+#     让 agent 做宣传片时自动走这条线，而不是临时手搓 edge-tts 脚本。
+#
+# 想热改本机源码调试时，把 name 换成 file:///E:/.../src/index.js?v=N 并递增版本号。
+- insert:
+    - id: dsh-voice
+      name: dsh-voice
+      config: {}
