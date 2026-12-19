@@ -92,6 +92,10 @@ pnpm pack
 装完重启 DSH：设置页会多出「视频配音」页面（预设 / 音色下拉 / 语速音调 / 试听 / 保存），
 工具列表出现 `voice_*`。主机侧（Remote 服务）改动必须重启；只改界面时刷新页面即可。
 
+兼容：DSH 0.2.x 与 0.3.x（`engines.dsh: >=0.2.1-rc.2 <0.4.0-0`，0.3.0-rc.2 实测）。
+0.3 把 Typert 的 `@Remote` 改成了标准 TC39 装饰器语义（initializer 里用 `Object.getPrototypeOf(this)` 拿原型），
+`src/remote.js` 的手写 marker 从 0.4.2 起按这个语义写，旧的 `fn.call({})` 在 0.3 会把 marker 打到 `Object.prototype` 上。
+
 前置条件：
 - Python 带 `edge_tts`：`pip install edge-tts`（本机 `E:\Python312\python.exe` 已装）
 - 可选 ffprobe（精确时长；没有就按 48kbps 估算）

@@ -6,7 +6,7 @@
  *   - setConfig：写配置（落盘 + settings.update）；
  *   - preview：合成一句试听，把音频以 base64 回给浏览器播放。
  *
- * 形态对齐 dsh-cosplay（0.2.x 实测可用）：TypertRemoteService 子类 + 手写
+ * 形态对齐 dsh-cosplay（0.2.x / 0.3.0-rc.2 实测可用）：TypertRemoteService 子类 + 手写
  * Remote marker + manifest。参数 codec 主机侧用 src-json（strict 要求 create 工厂），
  * 结果一律 src-json。
  */
@@ -20,19 +20,27 @@ import { VOICE_CATALOG, PRESETS, ENGINE_CATALOG, COSY_MODES, findVoice, DEFAULT_
 import { listRefs, addRef, removeRef, refsDir, voiceHome } from './refs.js'
 import { serviceHealth, startService, stopService } from './service.js'
 
-/** 手写应用 TC39 装饰器形态的 @Remote（0.2.x）：marker 写到原型上。 */
+/**
+ * 手写应用 TC39 装饰器形态的 @Remote：marker 写到类原型上。
+ *
+ * 0.3 起（dsh-typert-protocol 0.3.0-rc.2）initializer 里用
+ * `Object.getPrototypeOf(this)` 拿原型——假 context 的 addInitializer 必须
+ * 以「原型是 proto」的对象当 this 调进去。0.2 那套 `fn.call({})` 在 0.3 会把
+ * marker 打到 Object.prototype 上：remoteMethods() 读类原型时是空的（settings
+ * 页靠 manifest 还能通，但 Remote 标记等于丢了）。
+ */
 function markRemoteMethod(proto, methodName) {
-  const marker = {
+  const context = {
     kind: 'method',
     name: methodName,
     static: false,
     private: false,
     addInitializer(fn) {
-      fn.call({})
+      fn.call(Object.create(proto))
     },
   }
   try {
-    Remote(proto[methodName], marker)
+    Remote(proto[methodName], context)
   } catch (error) {
     console.warn(`[dsh-voice] Remote marker 失败（${methodName}）: ${error?.message ?? error}`)
   }
